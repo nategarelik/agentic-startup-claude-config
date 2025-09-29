@@ -1,0 +1,252 @@
+{
+  "version": "2.0.0",
+  "profile": "dev-fast",
+  "description": "Near-autonomous development with enterprise safety boundaries",
+
+  "auto_approved": {
+    "file_operations": {
+      "read": ["**/*"],
+      "write": [
+        "src/**/*",
+        "tests/**/*",
+        "docs/**/*",
+        "specs/**/*",
+        ".claude/state/**/*",
+        "examples/**/*",
+        "scripts/**/*"
+      ],
+      "execute": [
+        "**/*.sh",
+        "**/*.py",
+        "**/*.js"
+      ]
+    },
+
+    "git_operations": [
+      "git status",
+      "git diff",
+      "git log",
+      "git branch",
+      "git checkout -b",
+      "git add",
+      "git commit",
+      "gh pr create",
+      "gh issue create",
+      "gh pr view",
+      "gh issue view"
+    ],
+
+    "commands": {
+      "whitelisted": [
+        "npm",
+        "yarn",
+        "pnpm",
+        "node",
+        "python",
+        "python3",
+        "pip",
+        "poetry",
+        "docker",
+        "docker-compose",
+        "kubectl",
+        "terraform plan",
+        "terraform apply -auto-approve=false",
+        "gh copilot",
+        "gh pr",
+        "gh issue",
+        "unity",
+        "grep",
+        "find",
+        "ls",
+        "cat",
+        "echo",
+        "mkdir",
+        "mv",
+        "cp",
+        "chmod",
+        "chown"
+      ]
+    }
+  },
+
+  "requires_approval": {
+    "operations": [
+      "git push",
+      "gh pr merge",
+      "gh release create",
+      "terraform apply",
+      "kubectl apply",
+      "docker push",
+      "npm publish",
+      "pip publish"
+    ],
+    "file_operations": {
+      "delete": ["**/*"],
+      "write": [
+        ".git/**/*",
+        ".github/workflows/**/*",
+        "package.json",
+        "requirements.txt",
+        "Dockerfile",
+        "docker-compose.yml",
+        ".env",
+        ".env.*"
+      ]
+    },
+    "network_operations": [
+      "curl",
+      "wget",
+      "ssh",
+      "scp",
+      "rsync"
+    ]
+  },
+
+  "hard_deny": {
+    "operations": [
+      "git push --force",
+      "git push -f",
+      "git reset --hard HEAD~",
+      "rm -rf /",
+      "rm -rf /*",
+      "rm -rf ~",
+      "rm -rf $HOME",
+      "sudo rm -rf",
+      "dd if=/dev/zero",
+      "mkfs",
+      "fdisk",
+      "terraform destroy",
+      "kubectl delete namespace",
+      "kubectl delete cluster",
+      "docker rmi -f $(docker images -q)",
+      "docker rm -f $(docker ps -aq)",
+      "npm unpublish",
+      "gh repo delete",
+      "gh release delete",
+      "> /dev/sda"
+    ],
+    "patterns": [
+      ".*--force.*delete.*",
+      ".*rm\\s+-rf\\s+/.*",
+      ".*format\\s+[cC]:.*",
+      ".*drop\\s+database.*production.*"
+    ]
+  },
+
+  "safety_checks": {
+    "before_commit": [
+      "check_no_secrets",
+      "check_no_tokens",
+      "check_test_coverage"
+    ],
+    "before_push": [
+      "verify_no_force_push",
+      "check_branch_protection",
+      "verify_tests_pass"
+    ],
+    "before_deploy": [
+      "verify_staging_tested",
+      "check_rollback_plan",
+      "verify_monitoring"
+    ]
+  },
+
+  "agent_permissions": {
+    "Chief": {
+      "can_delegate": true,
+      "can_assess_complexity": true,
+      "can_route_work": true
+    },
+    "Analyst": {
+      "can_research": true,
+      "can_clarify": true,
+      "can_document": true
+    },
+    "Architect": {
+      "can_design": true,
+      "can_review": true,
+      "can_evaluate_tech": true
+    },
+    "Software Engineer": {
+      "can_implement": true,
+      "can_test": true,
+      "can_optimize": true
+    },
+    "Platform Engineer": {
+      "can_configure_infra": true,
+      "can_setup_cicd": true,
+      "can_monitor": true
+    },
+    "Designer": {
+      "can_design_ui": true,
+      "can_create_assets": true,
+      "can_accessibility": true
+    },
+    "QA Engineer": {
+      "can_test": true,
+      "can_validate": true,
+      "can_report": true
+    },
+    "Security Engineer": {
+      "can_audit": true,
+      "can_assess_vulnerability": true,
+      "can_implement_security": true
+    },
+    "Mobile Engineer": {
+      "can_develop_mobile": true,
+      "can_deploy_mobile": true,
+      "can_optimize_mobile": true
+    },
+    "ML Engineer": {
+      "can_deploy_models": true,
+      "can_monitor_ml": true,
+      "can_optimize_prompts": true
+    },
+    "Meta Agent": {
+      "can_evolve_agents": true,
+      "can_refactor_config": true,
+      "can_analyze_performance": true
+    }
+  },
+
+  "context_management": {
+    "artifact_offload": {
+      "enabled": true,
+      "threshold_tokens": 150000,
+      "target_directory": ".claude/state/artifacts/"
+    },
+    "checkpoints": {
+      "enabled": true,
+      "auto_checkpoint_at_phase_gates": true,
+      "checkpoint_directory": ".claude/state/checkpoints/"
+    },
+    "summarization": {
+      "enabled": true,
+      "summarize_artifacts": true,
+      "summary_directory": ".claude/state/summaries/"
+    }
+  },
+
+  "model_routing": {
+    "default": "claude-sonnet-4-5-20250929",
+    "planning": {
+      "model": "claude-opus-4-1-20250805",
+      "activation_threshold": 8,
+      "complexity_factors": [
+        "ambiguity",
+        "scope",
+        "dependencies",
+        "technical_depth"
+      ]
+    },
+    "extended_thinking": {
+      "enabled": false,
+      "budget_ms": 5000,
+      "use_cases": [
+        "security_audit",
+        "architecture_review",
+        "complex_debugging"
+      ]
+    }
+  }
+}

@@ -1,0 +1,38 @@
+# The Agentic Startup - .gitignore
+
+# State files (runtime artifacts, not committed)
+.claude/state/
+.claude/checkpoints/
+
+# Logs and debugging
+*.log
+.claude/security-audit.log
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Node modules (if any scripts use Node)
+node_modules/
+
+# Python cache (if any scripts use Python)
+__pycache__/
+*.pyc
+*.pyo
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# User-specific configs (OAuth tokens, etc.)
+.claude/user-config.json
+.claude/oauth-tokens.json

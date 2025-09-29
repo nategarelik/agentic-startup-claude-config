@@ -1,0 +1,184 @@
+{
+  "version": "2.0.0",
+  "description": "Security policies for The Agentic Startup",
+
+  "mcp_integration": {
+    "enabled": true,
+    "allowlist": [
+      {
+        "package": "@modelcontextprotocol/server-gmail",
+        "version": "^0.6.2",
+        "scopes": [
+          "https://www.googleapis.com/auth/gmail.readonly",
+          "https://www.googleapis.com/auth/gmail.send",
+          "https://www.googleapis.com/auth/gmail.labels"
+        ],
+        "rate_limits": {
+          "requests_per_minute": 60,
+          "requests_per_hour": 1000
+        },
+        "restrictions": {
+          "no_permanent_delete": true,
+          "require_confirmation_for_send": true
+        }
+      },
+      {
+        "package": "@modelcontextprotocol/server-google-calendar",
+        "version": "^0.1.0",
+        "scopes": [
+          "https://www.googleapis.com/auth/calendar.readonly",
+          "https://www.googleapis.com/auth/calendar.events"
+        ],
+        "rate_limits": {
+          "requests_per_minute": 30,
+          "requests_per_hour": 500
+        },
+        "restrictions": {
+          "no_delete_all_events": true,
+          "require_confirmation_for_create": false
+        }
+      }
+    ]
+  },
+
+  "oauth_configuration": {
+    "providers": {
+      "google": {
+        "client_id": "YOUR_CLIENT_ID_HERE",
+        "client_secret": "STORE_IN_ENV_VAR",
+        "redirect_uri": "http://localhost:3000/oauth/callback",
+        "scopes": [
+          "gmail",
+          "calendar"
+        ]
+      }
+    },
+    "token_storage": {
+      "location": ".claude/user-config.json",
+      "encryption": true,
+      "auto_refresh": true
+    }
+  },
+
+  "security_audit": {
+    "enabled": true,
+    "log_file": ".claude/security-audit.log",
+    "log_operations": [
+      "mcp_calls",
+      "oauth_authentication",
+      "file_writes_outside_sandbox",
+      "network_requests",
+      "destructive_operations_attempted"
+    ],
+    "alert_on": [
+      "failed_authentication",
+      "rate_limit_exceeded",
+      "denied_operation_attempted",
+      "suspicious_pattern_detected"
+    ]
+  },
+
+  "secrets_detection": {
+    "enabled": true,
+    "patterns": [
+      "(?i)(api[_-]?key|apikey)\\s*[:=]\\s*['\"]?[a-zA-Z0-9_\\-]{20,}",
+      "(?i)(secret|token|password)\\s*[:=]\\s*['\"]?[a-zA-Z0-9_\\-]{20,}",
+      "(?i)(aws|amazon)[_-]?(access[_-]?key|secret)",
+      "(?i)github[_-]?token",
+      "(?i)slack[_-]?token",
+      "-----BEGIN (RSA |DSA )?PRIVATE KEY-----"
+    ],
+    "exclusions": [
+      "**/*.md",
+      "**/docs/**",
+      "**/examples/**/*.example"
+    ],
+    "action_on_detect": "block_commit_and_alert"
+  },
+
+  "code_execution": {
+    "sandboxing": {
+      "enabled": true,
+      "allowed_directories": [
+        "src/",
+        "tests/",
+        "scripts/",
+        "examples/"
+      ],
+      "forbidden_directories": [
+        "/system/",
+        "/etc/",
+        "/usr/",
+        "/var/",
+        "$HOME/.ssh/",
+        "$HOME/.aws/"
+      ]
+    },
+    "command_filtering": {
+      "enabled": true,
+      "block_eval": true,
+      "block_exec": true,
+      "block_shell_injection": true
+    }
+  },
+
+  "data_protection": {
+    "pii_detection": {
+      "enabled": true,
+      "patterns": [
+        "\\b\\d{3}-\\d{2}-\\d{4}\\b",
+        "\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b",
+        "\\b\\d{16}\\b",
+        "\\b\\d{4}[- ]?\\d{4}[- ]?\\d{4}[- ]?\\d{4}\\b"
+      ],
+      "action_on_detect": "warn_and_mask"
+    },
+    "encryption": {
+      "at_rest": true,
+      "in_transit": true,
+      "algorithm": "AES-256-GCM"
+    }
+  },
+
+  "network_security": {
+    "allowed_domains": [
+      "*.github.com",
+      "*.googleapis.com",
+      "*.anthropic.com",
+      "*.npmjs.org",
+      "*.pypi.org"
+    ],
+    "blocked_domains": [
+      "*.pastebin.com",
+      "*.hastebin.com"
+    ],
+    "require_https": true,
+    "certificate_validation": true
+  },
+
+  "compliance": {
+    "frameworks": [
+      "SOC2",
+      "GDPR",
+      "HIPAA"
+    ],
+    "audit_trail": {
+      "enabled": true,
+      "retention_days": 90,
+      "immutable": true
+    },
+    "data_residency": {
+      "region": "US",
+      "cross_border_transfer": false
+    }
+  },
+
+  "incident_response": {
+    "auto_lockdown_on_breach": true,
+    "notify_on_suspicious_activity": true,
+    "rollback_on_security_failure": true,
+    "emergency_contacts": [
+      "security@example.com"
+    ]
+  }
+}
